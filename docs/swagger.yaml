@@ -1,0 +1,391 @@
+openapi: 3.0.3
+info:
+  title: Clinic API
+  version: 1.0.0
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/auth/register:
+    post:
+      summary: Register patient or doctor
+      tags:
+      - auth
+      responses:
+        '201':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Wrong credentials
+        '409':
+          description: Email already registered
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Dr Asha
+                email:
+                  type: string
+                  example: asha@example.com
+                password:
+                  type: string
+                  example: password123
+                role:
+                  type: string
+                  example: DOCTOR
+                specialization:
+                  type: string
+                  example: Cardiology
+  /api/auth/login:
+    post:
+      summary: Login and get JWT
+      tags:
+      - auth
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Wrong credentials
+        '409':
+          description: Email already registered
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: asha@example.com
+                password:
+                  type: string
+                  example: password123
+  /api/doctors:
+    get:
+      summary: Search doctors (?specialization=)
+      tags:
+      - doctors
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: specialization
+        in: query
+        schema:
+          type: string
+  /api/patients/me:
+    get:
+      summary: View own profile
+      tags:
+      - patients
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+    patch:
+      summary: Update own profile
+      tags:
+      - patients
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date_of_birth:
+                  type: string
+                  example: '2000-01-15'
+                blood_group:
+                  type: string
+                  example: B+
+                allergies:
+                  type: string
+                  example: Penicillin
+  /api/patients/{id}:
+    get:
+      summary: View patient profile (authorized doctor)
+      tags:
+      - patients
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/appointments:
+    post:
+      summary: Request appointment (patient)
+      tags:
+      - appointments
+      responses:
+        '201':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                doctor_id:
+                  type: integer
+                  example: 1
+                date:
+                  type: string
+                  example: '2027-01-15'
+                reason:
+                  type: string
+                  example: Chest pain
+    get:
+      summary: List my appointments
+      tags:
+      - appointments
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+  /api/appointments/{id}/status:
+    patch:
+      summary: Accept, reject or complete (assigned doctor)
+      tags:
+      - appointments
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  example: ACCEPTED
+  /api/appointments/{id}/notes:
+    post:
+      summary: Add doctor note
+      tags:
+      - appointments
+      responses:
+        '201':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  example: Advised ECG
+    get:
+      summary: Read notes
+      tags:
+      - appointments
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/reports:
+    post:
+      summary: Upload report (patient)
+      tags:
+      - reports
+      responses:
+        '201':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - title
+              - file
+              properties:
+                title:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+    get:
+      summary: List reports (doctor passes ?patient_id=)
+      tags:
+      - reports
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: patient_id
+        in: query
+        schema:
+          type: integer
+  /api/reports/{id}/download:
+    get:
+      summary: Download report
+      tags:
+      - reports
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/reports/{id}:
+    delete:
+      summary: Delete own report
+      tags:
+      - reports
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Invalid input
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not allowed
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
